@@ -28,6 +28,9 @@
 [alias]
 	navigate = !ruby ~/automation/browse_diff.rb 
 	briefing = log --oneline --graph --decorate --pretty=format:'%h (%cd) - %s' --date=short
+	hdiff = -c core.pager=\"hunk pager\" diff
+    hshow = -c core.pager=\"hunk pager\" show
+    hlog  = "!f() { git log --oneline --color=always \"$@\" | fzf --ansi --height=100% --no-sort --preview 'git show --color=always {1} | delta --width=$FZF_PREVIEW_COLUMNS' --preview-window right,65% --bind 'enter:execute(git hshow {1})'; }; f"
 
 [delta "colibri-revised"]
 	# author: https://github.com/malkoG
@@ -66,3 +69,9 @@
 [gtr "ai"]
 	default = claude
 	editor = nvim
+[credential "https://github.com"]
+	helper = 
+	helper = !/opt/homebrew/bin/gh auth git-credential
+[credential "https://gist.github.com"]
+	helper = 
+	helper = !/opt/homebrew/bin/gh auth git-credential
