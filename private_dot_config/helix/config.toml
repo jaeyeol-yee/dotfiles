@@ -1,14 +1,36 @@
 theme = "tokyonight"
 
+[editor]
+bufferline = "multiple"
+rulers = [79, 99, 119]
+popup-border = "all"
+color-modes = true
+
+[editor.cursor-shape]
+normal = "block"
+insert = "bar"
+select = "underline"
+
+[editor.indent-guides]
+render = true
+character = "╎"
+skip-levels = 1
+
+[editor.gutters]
+layout = ["diagnostics", "spacer", "line-numbers", "spacer", "diff"]
+
+[editor.gutters.line-numbers]
+min-width = 2
+
 [editor.soft-wrap]
 enable = true
 
 [editor.statusline]
-left = ["mode", "spinner","separator", "version-control", "separator", "file-name"]
-right = ["diagnostics", "selections", "position", "file-encoding", "file-line-ending", "file-type"]
+left = ["mode", "spacer", "version-control", "spacer", "file-modification-indicator", "file-name", "spacer", "read-only-indicator"]
+right = ["diagnostics", "spacer", "selections", "spacer", "position", "spacer", "position-percentage", "spacer", "file-type"]
 separator = " │ "
-mode.normal = "NORMAL"
-mode.insert = "INSERT"
-mode.select = "SELECT"
+mode.normal = " NORMAL "
+mode.insert = " INSERT "
+mode.select = " SELECT "
 diagnostics = ["warning", "error"]
 workspace-diagnostics = ["warning", "error"]
