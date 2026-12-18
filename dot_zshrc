@@ -25,8 +25,8 @@ plugins=(git zshmarks)
 
 eval "$(starship init `basename $SHELL`)"
 
-alias vi=nvim
-alias vim=nvim
+alias vi=\vim
+alias vim=\vim
 
 [ -s "$HOME/.jabba/jabba.sh" ] && source "$HOME/.jabba/jabba.sh"
 
@@ -62,9 +62,9 @@ export PATH="$HOME/go/bin:${PATH}"
 export PATH="$HOME/.local/share/mise/shims:${PATH}"
 
 ######
-# Alias commands 
+# Alias commands
 ######
-if command -v lsd &>/dev/null; then 
+if command -v lsd &>/dev/null; then
   # Bypass this problem
   #
   # lsd: aliased to command ls -d *(/)
@@ -157,9 +157,39 @@ bindkey '^F' fzf-completion
 
 #### command complete
 
-# _fzf_dir_completion
-#   fd .
-# }
+#### path completion: .gitignore 존중 + depth 1부터 반복 심화(IDDFS)
+# $1: 시작 경로, $2: "dir"이면 디렉터리만
+# _FZF_WALK_ALL=1 이면 .gitignore·블랙리스트 무시 (Ctrl-X Ctrl-F)
+__fzf_gitignore_walk() {
+  local root=${1%/} only_dir=$2 d
+  [[ -z $root ]] && root=/
+  local -a opts=(--files --hidden --follow --no-require-git --no-messages -g '!.git')
+  if (( ${_FZF_WALK_ALL:-0} )); then
+    opts+=(--no-ignore)
+  else
+    opts+=(-g '!Library' -g '!.dartServer' -g '!.gradle' -g '!.pub-cache' -g '!.npm' -g '!.cache')
+  fi
+  (
+    builtin cd -q -- "$root" 2>/dev/null || exit
+    for d in {1..8}; do
+      command rg $opts --max-depth $d 2>/dev/null
+    done
+  ) | awk -v root="$root" -v only_dir="$only_dir" '
+    {
+      n = split($0, p, "/"); path = ""
+      for (i = 1; i <= n; i++) {
+        path = (i == 1) ? p[1] : path "/" p[i]
+        if (i == n && only_dir) break
+        if (!(path in seen)) { seen[path] = 1; print (root == "." ? "" : root "/") path }
+      }
+    }' | head -n 300000
+}
+_fzf_compgen_path() { echo "$1"; __fzf_gitignore_walk "$1" }
+_fzf_compgen_dir()  { __fzf_gitignore_walk "$1" dir }
+
+_fzf_completion_all() { local _FZF_WALK_ALL=1; zle fzf-completion }
+zle -N _fzf_completion_all
+bindkey '^X^F' _fzf_completion_all
 
 _fzf_complete_gtr() {
   local tokens=(${(z)@[-1]})
@@ -400,7 +430,7 @@ wezterm_aider_notify() {
   if command -v osascript &> /dev/null; then
     osascript -e "display notification \"${message}\" with title \"${title}\""
   fi
-  
+
   # 'aider-complete'라는 이름으로 난수 값을 Base64 인코딩하여 전송
   printf "\033]1337;SetUserVar=%s=%s\007" "aider-task-complete" $(echo -n "$random_value" | base64)
 }
@@ -585,3 +615,15 @@ _gtr_completion() {
   fi
 }
 compdef _gtr_completion gtr
+
+
+# Added by Antigravity CLI installer
+export PATH="/Users/kodingwarrior/.local/bin:$PATH"
+
+# Added by the Hunk installer (https://hunk.dev)
+export PATH='/Users/kodingwarrior/.hunk/bin':"$PATH"
+
+export NODE24=~/.local/share/mise/installs/node/24.18.1/bin/node
+export NPM24=~/.local/share/mise/installs/node/24.18.1/bin/npm
+
+export PATH="$PATH":"$HOME/.config/.foundry/bin"
